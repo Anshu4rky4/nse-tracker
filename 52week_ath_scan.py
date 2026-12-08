@@ -4,8 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 from tvDatafeed import TvDatafeed, Interval
 
-# apni puraani poori list yahin paste karo
-stock_symbols = ["360ONE","ABB","APLAPOLLO","AUBANK","ADANIENSOL","ADANIENT","ADANIGREEN","ADANIPORTS","ABCAPITAL","ALKEM","AMBER","AMBUJACEM","ANGELONE","APOLLOHOSP","ASHOKLEY","ASIANPAINT","ASTRAL","AUROPHARMA","DMART","AXISBANK","BSE","BAJAJ-AUTO","BAJFINANCE","BAJAJFINSV","BANDHANBNK","BANKBARODA","BANKINDIA","BDL","BEL","BHARATFORG","BHEL","BPCL","BHARTIARTL","BIOCON","BLUESTARCO","BOSCHLTD","BRITANNIA","CGPOWER","CANBK","CDSL","CHOLAFIN","CIPLA","COALINDIA","COFORGE","COLPAL","CAMS","CONCOR","CROMPTON","CUMMINSIND","CYIENT","DLF","DABUR","DALBHARAT","DELHIVERY","DIVISLAB","DIXON","DRREDDY","ETERNAL","EICHERMOT","EXIDEIND","NYKAA","FORTIS","GAIL","GMRAIRPORT","GLENMARK","GODREJCP","GODREJPROP","GRASIM","HCLTECH","HDFCAMC","HDFCBANK","HDFCLIFE","HFCL","HAVELLS","HEROMOTOCO","HINDALCO","HAL","HINDPETRO","HINDUNILVR","HINDZINC","HUDCO","ICICIBANK","ICICIGI","ICICIPRULI","IDFCFIRSTB","IIFL","ITC","INDIANB","IEX","IOC","IRCTC","IRFC","IREDA","IGL","INDUSTOWER","INDUSINDBK","NAUKRI","INFY","INOXWIND","INDIGO","JSWENERGY","JSWSTEEL","JINDALSTEL","JIOFIN","JUBLFOOD","KEI","KPITTECH","KALYANKJIL","KAYNES","KFINTECH","KOTAKBANK","LTF","LICHSGFIN","LTIM","LT","LAURUSLABS","LICI","LODHA","LUPIN","M&M","MANAPPURAM","MANKIND","MARICO","MARUTI","MFSL","MAXHEALTH","MAZDOCK","MPHASIS","MCX","MUTHOOTFIN","NBCC","NCC","NHPC","NMDC","NTPC","NATIONALUM","NESTLEIND","NUVAMA","OBEROIRLTY","ONGC","OIL","PAYTM","OFSS","POLICYBZR","PGEL","PIIND","PNBHOUSING","PAGEIND","PATANJALI","PERSISTENT","PETRONET","PIDILITIND","PPLPHARMA","POLYCAB","PFC","POWERGRID","PRESTIGE","PNB","RBLBANK","RECLTD","RVNL","RELIANCE","SBICARD","SBILIFE","SHREECEM","SRF","SAMMAANCAP","MOTHERSON","SHRIRAMFIN","SIEMENS","SOLARINDS","SONACOMS","SBIN","SAIL","SUNPHARMA","SUPREMEIND","SUZLON","SYNGENE","TATACONSUM","TITAGARH","TVSMOTOR","TATACHEM","TCS","TATAELXSI","TATAMOTORS","TATAPOWER","TATASTEEL","TATATECH","TECHM","FEDERALBNK","INDHOTEL","PHOENIXLTD","TITAN","TORNTPHARM","TORNTPOWER","TRENT","TIINDIA","UNOMINDA","UPL","ULTRACEMCO","UNIONBANK","UNITDSPR","VBL","VEDL","IDEA","VOLTAS","WIPRO","YESBANK","ZYDUSLIFE"]
+SYMBOLS_FILE = 'symbols.txt'   # repo root mein, har line/comma pe ek symbol
 
 EXCHANGE    = 'NSE'
 MAX_WORKERS = 3
@@ -19,6 +18,23 @@ CSV_PATH    = 'output/52w_ath_scan.csv'   # har run pe replace hoti hai
 TV_SYMBOL_MAP = {'BAJAJ-AUTO': 'BAJAJ_AUTO', 'M&M': 'M_M'}
 COLUMNS = ['section', 'symbol', 'cmp', 'week52_high', 'week52_low', 'ath',
            'pct_below_52w_high', 'pct_above_52w_low', 'pct_below_ath']
+
+def load_symbols(path=SYMBOLS_FILE):
+    if not os.path.exists(path):
+        raise SystemExit(f"{path} nahi mila")
+    with open(path, encoding='utf-8') as f:
+        raw = f.read().replace(',', '\n')
+    seen, out = set(), []
+    for line in raw.splitlines():
+        s = line.strip().upper()
+        if s and not s.startswith('#') and s not in seen:
+            seen.add(s)
+            out.append(s)
+    if not out:
+        raise SystemExit(f"{path} khaali hai")
+    return out
+
+stock_symbols = load_symbols()
 
 _local = threading.local()
 
@@ -84,6 +100,7 @@ def scan(data):
     return rows
 
 def main():
+    print(f"Symbols loaded: {len(stock_symbols)} ({SYMBOLS_FILE})")
     data, failed = fetch_all(stock_symbols)
     if failed:
         print(f"Failed ({len(failed)}):", failed)

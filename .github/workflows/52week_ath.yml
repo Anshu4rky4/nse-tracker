@@ -20,7 +20,7 @@ jobs:
       - name: Install deps
         run: |
           pip install pandas requests
-          pip install git+https://github.com/rongardF/tvdatafeed.git
+          pip install tradingview-datafeed
 
       - name: Run scan
         run: python 52week_ath_scan.py

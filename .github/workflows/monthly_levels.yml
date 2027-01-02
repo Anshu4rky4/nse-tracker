@@ -1,0 +1,42 @@
+name: Monthly Levels
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 10 * * 1-5'   # 4:00 PM IST, Mon-Fri
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-levels
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pandas
+          pip install git+https://github.com/rongardF/tvdatafeed.git
+
+      - name: Run scanner
+        run: python monthly_levels.py
+
+      - name: Commit CSV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/monthly_levels.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "update monthly levels"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push

@@ -14,7 +14,7 @@ N_BARS       = 500                  # monthly bars (poori history)
 CSV_PATH     = 'output/monthly_levels.csv'
 
 MERGE_PCT    = 0.5                  # itne % ke andar wale levels merge
-RANGE_PCT    = None                 # None = saare levels, 6.0 = Pine chart jaisa
+RANGE_PCT    = 6.0                 # None = saare levels, 6.0 = Pine chart jaisa
 HIDE_BROKEN  = False
 MAX_STORE    = 300
 

@@ -2,8 +2,7 @@ name: Monthly Levels
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '30 10 * * 1-5'   # 4:00 PM IST, Mon-Fri
+  
 
 permissions:
   contents: write
@@ -26,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install pandas
-          pip install git+https://github.com/rongardF/tvdatafeed.git
+          pip install git+https://github.com/zonefinder-ops/tvdatafeed.git@2587c5422a6d3cf9f7ac837686ca2e31934afd53
 
       - name: Run scanner
         run: python monthly_levels.py
